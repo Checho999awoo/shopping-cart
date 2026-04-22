@@ -1,14 +1,14 @@
 # Ecommerce Microservices
 
-Aplicación de e-commerce construida con una arquitectura simple de microservicios. El proyecto incluye un frontend en React, un API Gateway en Express, un servicio de productos y un servicio de órdenes conectados a PostgreSQL.
+Aplicacion de e-commerce construida con una arquitectura simple de microservicios. El proyecto incluye un frontend en React, un API Gateway en Express, un servicio de productos y un servicio de ordenes conectados a PostgreSQL.
 
 ## Arquitectura
 
 ```text
-frontend (Vite + React)
+frontend (Vite + React) :5173
         |
         v
-gateway :3000
+gateway (Express) :3000
   |- /api/auth
   |- /api/products  -> products-service :3001
   '- /api/orders    -> orders-service   :3002
@@ -17,13 +17,13 @@ products-service :3001 -> PostgreSQL
 orders-service   :3002 -> PostgreSQL
 ```
 
-## Tecnologías
+## Stack
 
 - React 19 + Vite
 - Tailwind CSS
 - Node.js + Express
 - PostgreSQL
-- JWT para autenticación
+- JWT para autenticacion
 - Axios y `http-proxy-middleware`
 
 ## Estructura del proyecto
@@ -32,19 +32,20 @@ orders-service   :3002 -> PostgreSQL
 .
 |- frontend/
 |- gateway/
-|- products-service/
 |- orders-service/
+|- products-service/
 |- package.json
-'- .env
+'- README.md
 ```
 
 ## Funcionalidades
 
-- Listado público de productos
-- Login con JWT
-- Carrito de compras en memoria del frontend
-- Creación de pedidos protegida por token
-- Validación y descuento de stock al confirmar un pedido
+- Catalogo publico de productos
+- Login con JWT usando credenciales demo
+- Carrito de compras en memoria desde React Context
+- Creacion de pedidos protegida por token
+- Validacion de stock antes de confirmar la orden
+- Descuento de inventario despues de crear un pedido
 - Consulta de pedidos por usuario
 
 ## Credenciales demo
@@ -52,9 +53,9 @@ orders-service   :3002 -> PostgreSQL
 - Email: `ana@demo.com`
 - Password: `123456`
 
-## Puertos usados
+## Puertos
 
-- Frontend: `5173` en desarrollo con Vite
+- Frontend: `5173`
 - Gateway: `3000`
 - Products Service: `3001`
 - Orders Service: `3002`
@@ -62,7 +63,7 @@ orders-service   :3002 -> PostgreSQL
 
 ## Variables de entorno
 
-### Raíz
+### Raiz del proyecto
 
 Archivo `.env`:
 
@@ -86,6 +87,8 @@ PRODUCTS_SERVICE=http://localhost:3001
 ORDERS_SERVICE=http://localhost:3002
 ```
 
+Nota: el codigo actual usa targets fijos `http://localhost:3001` y `http://localhost:3002` en `gateway/src/index.js`, y el login usa un secreto hardcodeado en `gateway/src/routes/auth.js`.
+
 ### Orders Service
 
 Archivo `orders-service/.env`:
@@ -102,7 +105,7 @@ PRODUCTS_SERVICE_URL=http://localhost:3001
 
 ### Products Service
 
-Este servicio usa `dotenv` en `products-service/src/db.js` y `products-service/src/index.js`, por lo que necesita variables equivalentes a las de la raíz:
+Este servicio tambien carga variables con `dotenv`, por lo que necesita valores equivalentes a estos:
 
 ```env
 PORT=3001
@@ -115,27 +118,29 @@ DB_PASSWORD=root
 
 ## Base de datos
 
-El código espera al menos estas tablas:
+El proyecto espera al menos estas tablas:
 
 - `products`
 - `orders`
 - `order_items`
 
-No hay migraciones ni scripts SQL versionados en el repositorio, así que la creación del esquema debe hacerse manualmente.
+No hay migraciones ni scripts SQL versionados en el repositorio, asi que el esquema debe crearse manualmente.
 
-## Instalación
+## Instalacion
 
-Instala dependencias en las carpetas que sí incluyen `package.json`:
+Instala dependencias donde existe `package.json`:
 
 ```bash
 npm install
-cd frontend && npm install
-cd ../gateway && npm install
+cd frontend
+npm install
+cd ../gateway
+npm install
 ```
 
-Nota: `products-service` y `orders-service` no tienen `package.json` dentro del repositorio actual. Para ejecutarlos correctamente debes agregar sus manifiestos o instalar manualmente sus dependencias (`express`, `cors`, `dotenv`, `pg` y `axios` en orders).
+Nota: `products-service` y `orders-service` no tienen `package.json` dentro del repositorio actual. El `package.json` de la raiz contiene dependencias backend comunes, pero para levantar ambos servicios desde sus carpetas necesitas agregar sus manifiestos o instalar sus dependencias manualmente.
 
-## Ejecución en desarrollo
+## Ejecucion en desarrollo
 
 Abre 4 terminales:
 
@@ -171,11 +176,11 @@ Luego abre `http://localhost:5173`.
 
 ## Flujo principal
 
-1. El frontend consulta productos públicos desde `GET /api/products`.
-2. El usuario inicia sesión en `POST /api/auth/login`.
+1. El frontend consulta productos publicos con `GET /api/products`.
+2. El usuario inicia sesion en `POST /api/auth/login`.
 3. El token JWT se guarda en `localStorage`.
-4. Al confirmar compra, el frontend envía el pedido a `POST /api/orders`.
-5. El servicio de órdenes valida stock en `products-service`, calcula el total, guarda la orden y descuenta inventario.
+4. El frontend envia el pedido a `POST /api/orders`.
+5. El servicio de ordenes valida stock, calcula total, guarda la orden y descuenta inventario en products-service.
 
 ## Endpoints principales
 
@@ -189,7 +194,6 @@ Luego abre `http://localhost:5173`.
 - `PATCH /api/products/:id/stock` `auth`
 - `DELETE /api/products/:id` `auth`
 - `POST /api/orders` `auth`
-- `GET /api/orders/user/:userId` `auth`
 
 ### Products Service
 
@@ -206,20 +210,18 @@ Luego abre `http://localhost:5173`.
 - `POST /orders`
 - `GET /orders/user/:userId`
 
-## Estado actual del repositorio
+## Estado actual
 
-- El frontend ya tiene implementación funcional con catálogo, login y carrito.
-- El gateway ya resuelve autenticación y proxy hacia microservicios.
-- Los servicios backend están implementados, pero faltan archivos de soporte importantes para una puesta en marcha limpia del proyecto:
-  - `package.json` en `products-service`
-  - `package.json` en `orders-service`
-  - scripts SQL o migraciones
+- El frontend ya incluye catalogo, login y carrito.
+- El gateway resuelve autenticacion y proxy hacia los microservicios.
+- Los servicios backend estan implementados y conectados a PostgreSQL.
+- Todavia faltan migraciones, seed y manifiestos independientes para `products-service` y `orders-service`.
 
-## Posibles mejoras
+## Mejoras pendientes
 
-- Persistir el carrito
+- Persistir carrito
 - Agregar registro de usuarios
-- Mover secretos a variables de entorno en todas las rutas
-- Agregar validación de payloads
+- Mover secretos a variables de entorno de forma consistente
+- Agregar validacion de payloads
 - Incorporar migraciones y seed de base de datos
 - Añadir Docker Compose para levantar todo el stack
